@@ -9,17 +9,33 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
 // Database connection configuration
-const pool = new Pool({
-  user: 'screenerfun',
-  host: 'localhost',
-  database: 'screenerfun',
-  password: process.env.DATABASE_PASSWORD || 'testpass123',
-  port: 5432,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+// DATABASE_URL (Render, Hetzner, etc.) takes priority; otherwise fall back to local dev settings
+const poolOptions = {
   max: 20, // Maximum pool size
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
-})
+  connectionTimeoutMillis: 10000,
+}
+
+if (process.env.DATABASE_URL) {
+  poolOptions.connectionString = process.env.DATABASE_URL
+  // Local connections need no SSL; managed Postgres (Render) requires it. Override with DATABASE_SSL=false/true.
+  const isLocalUrl = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL)
+  const useSsl = process.env.DATABASE_SSL
+    ? process.env.DATABASE_SSL === 'true'
+    : !isLocalUrl
+  poolOptions.ssl = useSsl ? { rejectUnauthorized: false } : false
+} else {
+  Object.assign(poolOptions, {
+    user: 'screenerfun',
+    host: 'localhost',
+    database: 'screenerfun',
+    password: process.env.DATABASE_PASSWORD || 'testpass123',
+    port: 5432,
+    ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  })
+}
+
+const pool = new Pool(poolOptions)
 
 // Connection error handling
 pool.on('error', (err) => {

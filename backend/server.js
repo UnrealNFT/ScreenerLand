@@ -4,6 +4,7 @@ import fetch from 'node-fetch'
 import { WebSocketServer } from 'ws'
 import multer from 'multer'
 import path, { dirname, join } from 'path'
+import fs from 'fs'
 import { fileURLToPath } from 'url'
 import crypto from 'crypto'
 import dotenv from 'dotenv'
@@ -50,9 +51,18 @@ function setCachedData(key, data) {
   console.log(`💾 Cache SET: ${key.substring(0, 40)}...`)
 }
 
+// Public base URL of this backend (used to build absolute upload URLs)
+const PUBLIC_API_URL = (process.env.PUBLIC_API_URL || process.env.RENDER_EXTERNAL_URL || 'https://api.screener.land').replace(/\/$/, '')
+
+// Uploads directory: point UPLOADS_DIR to a persistent disk (e.g. /var/data/uploads on Render)
+const UPLOADS_DIR = process.env.UPLOADS_DIR || join(__dirname, 'uploads')
+fs.mkdirSync(UPLOADS_DIR, { recursive: true })
+
 // Middleware
+const extraOrigins = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || '')
+  .split(',').map(o => o.trim()).filter(Boolean)
 app.use(cors({
-  origin: ['https://screener.land', 'https://www.screener.land', 'https://screenerland.netlify.app', 'http://localhost:5173', 'http://localhost:3000'],
+  origin: ['https://screener.land', 'https://www.screener.land', 'https://screenerland.netlify.app', 'http://localhost:5173', 'http://localhost:3000', ...extraOrigins],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -63,7 +73,7 @@ app.use(express.urlencoded({ limit: '50mb', extended: true }))
 // File upload configuration (for videos/images)
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, 'uploads/')
+    cb(null, UPLOADS_DIR)
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + '-' + Math.random().toString(36).substring(7)
@@ -89,7 +99,7 @@ app.use('/uploads', (req, res, next) => {
   res.header('Access-Control-Allow-Methods', 'GET')
   res.header('Access-Control-Allow-Headers', 'Content-Type')
   next()
-}, express.static('uploads'))
+}, express.static(UPLOADS_DIR))
 
 // Start the event listener for real-time transactions
 console.log('🚀 Starting event listener...')
@@ -1694,7 +1704,7 @@ app.get('/api/profile/:wallet', async (req, res) => {
       if (avatarUrl) {
         if (!avatarUrl.startsWith('http')) {
           // Convert relative URL to absolute
-          avatarUrl = `http://localhost:3001${avatarUrl.startsWith('/') ? '' : '/'}${avatarUrl}`
+          avatarUrl = `${PUBLIC_API_URL}${avatarUrl.startsWith('/') ? '' : '/'}${avatarUrl}`
         }
       } else {
         // Explicitly set to null if no avatar
@@ -1746,7 +1756,7 @@ app.post('/api/profile/update-avatar', upload.single('avatar'), async (req, res)
       return res.status(400).json({ error: 'Avatar image required' })
     }
     
-    const avatarPath = `https://api.screener.land/uploads/${req.file.filename}`
+    const avatarPath = `${PUBLIC_API_URL}/uploads/${req.file.filename}`
     
     // Store avatar in user_profiles table
     await query(
@@ -1807,7 +1817,7 @@ app.post('/api/users/upload-avatar', upload.single('avatar'), async (req, res) =
       return res.status(400).json({ success: false, error: 'Wallet address required' })
     }
     
-    const avatarUrl = `https://api.screener.land/uploads/${req.file.filename}`
+    const avatarUrl = `${PUBLIC_API_URL}/uploads/${req.file.filename}`
     
     console.log(`✅ Avatar uploaded for ${walletAddress}: ${avatarUrl}`)
     
@@ -3618,7 +3628,7 @@ app.post('/api/tokens/update-banner', upload.single('banner'), async (req, res) 
       return res.status(403).json({ error: 'You do not have permission to update this token' })
     }
     
-    const bannerPath = `https://api.screener.land/uploads/${req.file.filename}`
+    const bannerPath = `${PUBLIC_API_URL}/uploads/${req.file.filename}`
     
     // Resolve to get both hashes
     let hashesToUpdate = [tokenHash]

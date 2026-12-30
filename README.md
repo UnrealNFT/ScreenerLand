@@ -169,6 +169,24 @@ VITE_NETWORK_NAME=casper
 
 ## 🏗️ Deployment
 
+### Render (recommended)
+
+The repo ships a [Render Blueprint](./render.yaml): backend web service (Node, WebSocket included), persistent disk
+for uploads and a managed PostgreSQL database.
+
+1. Render Dashboard → **New → Blueprint** → select this repository.
+2. Fill the variables marked `sync: false` (`ADMIN_PASSWORD`, `CSPR_CLOUD_KEY_*`, `CTO_RECEIVER_*`, `PUBLIC_API_URL`).
+   `DATABASE_URL` and `JWT_SECRET` are provided automatically.
+3. Check `https://<your-service>.onrender.com/health`. The database schema is created on first start.
+4. Point `api.screener.land` to the service (Settings → Custom Domains) or set `VITE_API_URL` on the frontend.
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string (SSL is enabled automatically for remote hosts, `DATABASE_SSL` overrides) |
+| `PUBLIC_API_URL` | Public URL of the backend, used for absolute upload URLs |
+| `UPLOADS_DIR` | Where uploads are stored (persistent disk, `/var/data/uploads` on Render) |
+| `CORS_ORIGINS` | Extra allowed frontend origins, comma separated |
+
 See [SECURITY.md](./SECURITY.md) for production deployment guidelines.
 
 **Key Points:**
