@@ -32,6 +32,11 @@ services:
       # Frontend origin(s) allowed by CORS, comma separated
       - key: CORS_ORIGINS
         value: https://screener.land,https://www.screener.land
+      # Shared secret with TrappistAI (same value as SCREENERLAND_SERVICE_SECRET there): lets Trappy publish websites
+      - key: SERVICE_API_SECRET
+        sync: false
+      - key: PUBLIC_SITE_URL
+        value: https://screener.land
       - key: JWT_SECRET
         generateValue: true
       - key: ADMIN_PASSWORD

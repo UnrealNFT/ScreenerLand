@@ -111,6 +111,7 @@ export default function Navbar() {
     { path: '/', label: 'Home' },
     { path: '/screener', label: 'Screener' },
     { path: '/feed', label: 'Feed' },
+    { path: '/websites', label: 'Websites' },
   ]
   
   return (

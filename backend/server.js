@@ -12,6 +12,7 @@ import jwt from 'jsonwebtoken'
 import { startEventListener, getRecentTransactions, wsClients } from './event-listener.js'
 import { startRewardsCronJob } from './rewards-cron.js'
 import { startCTOListener } from './cto-payment-listener.js'
+import { createWebsitesRouter } from './websites.js'
 
 // Get current directory for ES modules
 const __filename = fileURLToPath(import.meta.url)
@@ -290,6 +291,12 @@ async function getTokenBalanceViaRPC(publicKeyHex, balancesUref, decimals, netwo
 
 // Debug
 console.log('🔑 Using cspr.cloud API key (VALID - tested with 200 OK)');
+
+// Websites published by Trappy and hosted here (screener.land/<slug>)
+app.use(createWebsitesRouter({
+  publicSiteUrl: process.env.PUBLIC_SITE_URL || 'https://screener.land',
+  publicApiUrl: PUBLIC_API_URL
+}))
 
 // Health check
 app.get('/health', (req, res) => {

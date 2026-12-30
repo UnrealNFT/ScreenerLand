@@ -17,6 +17,8 @@ import WalletProfile from './pages/WalletProfile'
 import FeedPage from './pages/FeedPage'
 import CommunityPage from './pages/CommunityPage'
 import AdminCleanup from './pages/AdminCleanup'
+import Websites from './pages/Websites'
+import WebsitePage from './pages/WebsitePage'
 
 function App() {
   return (
@@ -35,6 +37,8 @@ function App() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="wallet/:address" element={<WalletProfile />} />
             <Route path="profile/:address" element={<Profile />} />
+            <Route path="websites" element={<Websites />} />
+            <Route path=":slug" element={<WebsitePage />} />
           </Route>
         </Routes>
       </AnimatePresence>

@@ -186,8 +186,17 @@ for uploads and a managed PostgreSQL database.
 | `PUBLIC_API_URL` | Public URL of the backend, used for absolute upload URLs |
 | `UPLOADS_DIR` | Where uploads are stored (persistent disk, `/var/data/uploads` on Render) |
 | `CORS_ORIGINS` | Extra allowed frontend origins, comma separated |
+| `SERVICE_API_SECRET` | Shared secret that lets Trappy (TrappistAI) publish websites |
+| `PUBLIC_SITE_URL` | Public frontend URL used in website links (default `https://screener.land`) |
 
 See [SECURITY.md](./SECURITY.md) for production deployment guidelines.
+
+### Websites hosted by ScreenerLand
+
+Trappy publishes websites to `screener.land/<slug>`. The code of every site is public (`View code`), the gallery is at
+`/websites`, and publishing again updates the same link. Pages are served from `/sites/:slug` inside a CSP sandbox
+(no network access, no access to ScreenerLand data). Write routes (`POST/PUT/DELETE /api/websites`) require the
+`X-Service-Secret` header; credits are charged by TrappistAI before it calls them.
 
 **Key Points:**
 - Use environment variables for all secrets
