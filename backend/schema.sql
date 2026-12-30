@@ -187,3 +187,24 @@ CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
 DROP TRIGGER IF EXISTS update_token_info_updated_at ON token_info;
 CREATE TRIGGER update_token_info_updated_at BEFORE UPDATE ON token_info
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Websites hosted on ScreenerLand (published by Trappy), served at /sites/:slug
+CREATE TABLE IF NOT EXISTS websites (
+    id SERIAL PRIMARY KEY,
+    slug VARCHAR(40) UNIQUE NOT NULL,
+    owner_wallet VARCHAR(70) NOT NULL,
+    title VARCHAR(200),
+    description VARCHAR(300),
+    html TEXT NOT NULL,
+    token_hash VARCHAR(100),
+    token_symbol VARCHAR(20),
+    version INTEGER NOT NULL DEFAULT 1,
+    views_count INTEGER NOT NULL DEFAULT 0,
+    is_public BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_websites_owner ON websites(owner_wallet);
+CREATE INDEX IF NOT EXISTS idx_websites_token ON websites(token_hash);
+CREATE INDEX IF NOT EXISTS idx_websites_created ON websites(created_at DESC);
